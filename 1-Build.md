@@ -1,5 +1,8 @@
+[Home](Home)
 
-### B-1.1: Load Core Modules
+This page is guiding to build GCAM on HPC.
+
+### 1.1.1: Load Core Modules
 First, clone both the main GCAM core repository and the PKU HPC tools repository into your workspace directory.
 
 ```sh
@@ -7,13 +10,13 @@ git clone https://github.com/jerrysong0128/gcam-hpc-PKU.git
 ```
 
 ---
-### B-1.2: Load GCAM-core
+### 1.1.2: Load GCAM-core
 ```sh
 git submodule status
 git submodule update --init gcam-core
 ```
 ---
-### B-1.3: Load Required Submodules (Initialize Hector Submodule for GCAM Core)
+### 1.1.3: Load Required Submodules (Initialize Hector Submodule for GCAM Core)
 
 GCAM uses Hector as its climate module, which is included as a git submodule. You need to initialize and update this submodule:
 
@@ -28,9 +31,9 @@ This command ensures that the Hector source code is downloaded and available for
 
 ---
 
-## Step B-2: Prepare Required Libraries
+## Step 1.2: Prepare Required Libraries
 
-### B-2.1: Unzip Prebuilt Libraries
+### 1.2.1: Unzip Prebuilt Libraries
 
 Some required libraries are provided as a zip archive. Unzip them to the appropriate location:
 
@@ -40,7 +43,7 @@ unzip ./libs.zip -d ../
 ```
 This extracts the libraries needed for building and running GCAM.
 
-### B-2.2: Install Java (OpenJDK)
+### 1.2.2: Install Java (OpenJDK)
 
 GCAM requires Java for some components. The provided JAVA is for windows machine. To build on high-performance computing (HPC) at PKU, you should extract the provided OpenJDK for linux archive:
 
@@ -49,19 +52,19 @@ mkdir -p gcam-hpc-tools/build-tools/libs/java_linux
 tar -xzf gcam-hpc-PKU/archive/OpenJDK17U-jdk_x64_linux_hotspot_17.0.16_8.tar.gz -C gcam-hpc-PKU/gcam-hpc-tools/build-tools/libs/java_linux --strip-components=1
 ```
 This command creates the target directory and extracts the Java runtime there.
-### B-2.3: Install TBB
+### 1.2.3: Install TBB
 
 GCAM requires TBB for some components. The provided TBB is for windows machine. To build on high-performance computing (HPC) at PKU, you should extract the provided TBB for linux archive:
 
 ```sh
-mkdir -p gcam-hpc-PKU/gcam-hpc-tools/build-tools/libs/tbb-linux
-tar -xzf gcam-hpc-PKU/archive/oneapi-tbb-2021.8.0-lin.tgz -C gcam-hpc-PKU/gcam-hpc-tools/build-tools/libs/tbb-linux --strip-components=1
+mkdir -p gcam-hpc-PKU/gcam-hpc-tools/build-tools/libs/tb1.linux
+tar -xzf gcam-hpc-PKU/archive/oneapi-tb1.2021.8.0-lin.tgz -C gcam-hpc-PKU/gcam-hpc-tools/build-tools/libs/tb1.linux --strip-components=1
 ```
 This command creates the target directory and extracts the Java runtime there.
 
-## Step B-3: Build GCAM
+## Step 1.3: Build GCAM
 
-### B-3.1: Set Environment Variables
+### 1.3.1: Set Environment Variables
 
 Before building, set the required environment variables so that the build system can find all dependencies:
 
@@ -77,7 +80,7 @@ source ../gcam-hpc-PKU/gcam-hpc-tools/build-tools/gcam-hpc-build-relative-libs-w
 This step ensures that all build tools and libraries are correctly referenced during compilation.
 
 ---
-### B-3.2: Clean Previous Builds
+### 1.3.2: Clean Previous Builds
 
 Navigate to the GCAM core directory and clean any previous build artifacts:
 
@@ -86,7 +89,7 @@ cd ./gcam-core
 make clean
 ```
 
-### B-3.3: Compile GCAM
+### 1.3.3: Compile GCAM
 
 Build GCAM using multiple threads for faster compilation:
 
