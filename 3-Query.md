@@ -7,3 +7,11 @@ This page is guiding to query GCAM output on HPC.
 # 3: Query GCAM Output
 
 <img src="images/GCAM-PKU-HPC-Query.drawio.png" alt="GCAM-PKU-HPC-Query Diagram" width="800">
+
+# Step 3.1: Generate user batch queries
+
+<img src="images/create_batch_query_generator.png" alt="GCAM-PKU-HPC-Query Generator" width="800">
+
+# Step 3.2: link user batch queries
+
+# Step 3.3: Download the output
