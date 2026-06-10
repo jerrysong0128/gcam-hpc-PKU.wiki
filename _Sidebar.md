@@ -1,1 +1,4 @@
-This is a repo for GCAM HPC in PKU
+- [Home](Home)
+- [How to build GCAM on HPC](1-Build)
+- [How to run GCAM on HPC](2-Run)
+- [How to query GCAM output on HPC](3-Query)
