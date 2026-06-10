@@ -1,4 +1,4 @@
-- [Home](Home)
-- [How to build GCAM on HPC](1-Build)
-- [How to run GCAM on HPC](2-Run)
-- [How to query GCAM output on HPC](3-Query)
+- [首页](Home)
+- [1. 编译 GCAM](1-Build)
+- [2. 运行 GCAM](2-Run)
+- [3. 查询输出](3-Query)
