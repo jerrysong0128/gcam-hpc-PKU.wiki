@@ -4,6 +4,8 @@
 
 这套说明对应 [GCAM](https://jgcri.github.io/gcam-doc/index.html) 在 PKU HPC 上的使用方式。
 
+English: [Home-EN](Home-EN) | [Build-EN](1-Build-EN) | [Run-EN](2-Run-EN) | [Query-EN](3-Query-EN)
+
 ## 先看环境变量
 
 - `GCAM_WORKSPACE` 用于编译，指向 `gcam-hpc-PKU` 仓库根目录。

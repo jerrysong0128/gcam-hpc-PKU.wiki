@@ -3,6 +3,8 @@ Step-1: [如何在 HPC 上编译 GCAM](1-Build)
 Step-2: [如何在 HPC 上运行 GCAM](2-Run)  
 Step-3: [如何查询 GCAM 输出](3-Query)
 
+English: [Home-EN](Home-EN) | [Build-EN](1-Build-EN) | [Run-EN](2-Run-EN) | [Query-EN](3-Query-EN)
+
 本页说明如何使用 `master.sh` 将 GCAM 提交到 PKU HPC 运行。
 
 # 2. 运行 GCAM
