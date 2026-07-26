@@ -1,5 +1,7 @@
 # gcam-hpc-PKU Wiki
 
+<img src="images/gcam-hpc-tutorial-Run-title.png" alt="GCAM-HPC 并行情景运行" width="1000">
+
 本 Wiki 说明如何在北京大学高性能计算平台上完成 GCAM 的
 **BUILD → QUERY 配置 → RUN → CSV 合并**流程。
 

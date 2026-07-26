@@ -1,5 +1,7 @@
 # gcam-hpc-PKU Wiki
 
+<img src="images/gcam-hpc-tutorial-Run-title.png" alt="GCAM-HPC parallel scenario runs" width="1000">
+
 This Wiki documents the PKU HPC workflow for
 **BUILD → QUERY configuration → RUN → CSV merge**.
 

@@ -5,7 +5,7 @@ Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Quer
 
 # 3. Configure and Execute QUERY
 
-<img src="images/GCAM-PKU-HPC-Query.drawio.png" alt="GCAM-HPC RUN and QUERY architecture" width="1000">
+<img src="images/gcam-hpc-tutorial-Run-query.png" alt="GCAM-HPC QUERY output and merge" width="1000">
 
 ## 3.1 QUERY must be prepared before RUN
 

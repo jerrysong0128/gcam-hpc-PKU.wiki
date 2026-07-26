@@ -5,7 +5,7 @@ English: [Query-EN](3-Query-EN)
 
 # 3. 配置和执行 QUERY
 
-<img src="images/GCAM-PKU-HPC-Query.drawio.png" alt="GCAM-HPC RUN and QUERY architecture" width="1000">
+<img src="images/gcam-hpc-tutorial-Run-query.png" alt="GCAM-HPC QUERY 输出与合并" width="1000">
 
 ## 3.1 QUERY 必须先于 RUN
 

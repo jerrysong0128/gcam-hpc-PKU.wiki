@@ -5,6 +5,8 @@ English: [Run-EN](2-Run-EN)
 
 # 2. 运行 GCAM
 
+<img src="images/gcam-hpc-tutorial-Run-title.png" alt="GCAM-HPC 并行情景运行" width="1000">
+
 ## 2.1 先配置 QUERY
 
 RUN 会对每个情景执行同一组预先写好的 QUERY。因此，提交任务前必须先完成
