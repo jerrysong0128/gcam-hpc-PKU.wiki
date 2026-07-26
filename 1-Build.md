@@ -1,92 +1,97 @@
 [Home](Home)  
-Step-1: [如何在 HPC 上编译 GCAM](1-Build)  
-Step-2: [如何在 HPC 上运行 GCAM](2-Run)  
-Step-3: [如何查询 GCAM 输出](3-Query)
+Step-1: [编译](1-Build) · Step-2: [运行](2-Run) · Step-3: [查询](3-Query)
 
-English: [Home-EN](Home-EN) | [Build-EN](1-Build-EN) | [Run-EN](2-Run-EN) | [Query-EN](3-Query-EN)
-
-本页说明如何把 `gcam-hpc-PKU` 编译到生成 `gcam-core/exe/gcam.exe`。
+English: [Build-EN](1-Build-EN)
 
 # 1. 编译 GCAM
 
-## 1.1 初始化仓库
+## 1.1 下载并上传源码
 
-先把仓库和子模块拉下来。
+超算登录节点访问 GitHub 可能不稳定。请先在本地浏览器下载所需版本：
 
-```sh
-git clone https://github.com/jerrysong0128/gcam-hpc-PKU.git
-cd gcam-hpc-PKU
-git submodule update --init --recursive
+- [gcam-core releases](https://github.com/JGCRI/gcam-core/releases)
+- [gcam-china releases](https://github.com/umd-cgs/gcam-china/releases)
+
+将压缩包上传到 `gcam-hpc-PKU/` 根目录并解压。源码目录必须包含：
+
+```text
+cvs/objects/build/linux
 ```
 
-如果 `gcam-core` 里仍然缺 `hector` 或 `modelinterface`，再补一次：
+`gcam-core/`、`gcam-core-v8.2/`、`gcam-china-v8/` 和 `gcam-china-dev/`
+这类目录都可以被自动识别。工作区中如果有多个匹配目录，请在加载环境前
+显式设置 `GCAMDIR`。
+
+## 1.2 解压 HPC 依赖
+
+依赖包需要解压两次：
 
 ```sh
-cd gcam-core
-make install_hector
-git submodule update --init cvs/objects/climate/source/hector
-git submodule update --init output/modelinterface/modelinterface
+cd gcam-hpc-tools/build-tools
+unzip gcam-hpc-pku-libs.zip
+unzip archive/libs.zip
 ```
 
-## 1.2 选择编译环境
+完成后应得到：
 
-仓库提供两套编译配置。
-
-- WM1 使用共享依赖，对应 `gcam-hpc-tools/build-tools/gcam-hpc-build-shared-libs-wm1.setup`
-- WM2 使用本地依赖，对应 `gcam-hpc-tools/build-tools/gcam-hpc-build-relative-libs-wm2.setup`
-
-两套配置的路径、module 和 partition 不同，不要混用。
-
-当前仓库里能直接看到的依赖素材主要是：
-
-- `gcam-hpc-tools/build-tools/archive/jars.zip`
-- `gcam-hpc-tools/build-tools/lib/eigen-3.4.0`
-
-如果 setup 文件里的路径和你的本地目录不一致，就按实际位置修改，不要依赖默认占位路径。
-
-## 1.3 设置环境变量
-
-编译前先设置工作区根目录，再加载对应的 setup 文件。
-
-WM2 示例：
-
-```sh
-export GCAM_WORKSPACE=/path/to/gcam-hpc-PKU
-source gcam-hpc-tools/build-tools/gcam-hpc-build-relative-libs-wm2.setup
+```text
+libs/
+├── boost-lib/
+├── eigen/
+├── jars/
+├── java_linux/
+└── tbb-linux/
 ```
 
-WM1 示例：
+检查目录：
 
 ```sh
-export GCAM_HPC_PKU_HOME=/path/to/gcam-hpc-PKU
-source gcam-hpc-tools/build-tools/gcam-hpc-build-shared-libs-wm1.setup
+test -d libs/boost-lib &&
+test -d libs/eigen &&
+test -d libs/jars &&
+test -d libs/java_linux &&
+test -d libs/tbb-linux
 ```
 
-如果使用仓库里的 WM1 脚本，先把 `gcam-hpc-build-shared-libs-wm1.setup` 中的 `GCAM_HPC_PKU_HOME` 改成你的绝对路径。
+## 1.3 配置统一环境
 
-## 1.4 执行编译
+编辑：
 
-进入 `gcam-core` 后先清理旧产物，再执行编译。
+```text
+gcam-hpc-tools/build-tools/environment.sh
+```
+
+至少确认：
 
 ```sh
-cd gcam-core
+export GCAM_HPC_WORKSPACE=/absolute/path/to/gcam-hpc-PKU
+export GCAM_HPC_CLUSTER=wm2   # wm1、wm2，或自定义 profile
+```
+
+加载环境：
+
+```sh
+source gcam-hpc-tools/build-tools/environment.sh
+```
+
+如需适配其他集群，复制 `build-tools/profiles/custom.profile` 为
+`<cluster>.profile`，填写 module、依赖路径和 Slurm 模板。
+
+## 1.4 编译
+
+```sh
+cd "$GCAM_LIB"
 make clean
-make gcam -j 8
+make gcam -j 16
 ```
 
-`-j 8` 表示 8 个并行任务。可以根据自己的 CPU 配额调整。
+`GCAM_LIB` 指向自动识别源码的 `cvs/objects/build/linux`。并行数应按集群
+CPU 配额调整。
 
-## 1.5 成功标志
+## 1.5 检查
 
-通常出现以下结果，就可以认为编译完成：
-
-- `gcam-core/exe/gcam.exe` 生成
-- `make` 输出中出现 `BUILD COMPLETED`
-- `cvs/objects/build/linux` 下没有新的错误
-
-## 1.6 常见问题
-
-- `GCAM_WORKSPACE` 没设对，setup 文件找不到源码或库。
-- `build-tools` 里的路径和 setup 文件不一致，尤其是 `jars`、`eigen`、`java_linux`、`tbb-linux`、`boost-lib`。
-- 子模块没有拉全，`hector` 或 `modelinterface` 缺文件。
-- 混用了 WM1 和 WM2 的 setup，导致 module、partition 或依赖路径不匹配。
+- 编译命令退出码为 0。
+- 源码目录的 `exe/gcam.exe` 可执行文件已经生成。
+- `GCAMDIR`、`GCAM_LIB` 和 `TOOLDIR` 指向预期位置。
+- 若提示缺少 Boost、Eigen、TBB、Java 或 JAR，先检查
+  `build-tools/libs/` 是否完整，再检查所选 cluster profile。

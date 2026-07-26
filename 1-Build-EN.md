@@ -1,92 +1,101 @@
 [Home-EN](Home-EN)  
-Step-1: [How to build GCAM on HPC](1-Build-EN)  
-Step-2: [How to run GCAM on HPC](2-Run-EN)  
-Step-3: [How to query GCAM output on HPC](3-Query-EN)
+Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Query-EN)
 
-中文: [Home](Home) | [编译](1-Build) | [运行](2-Run) | [查询](3-Query)
-
-This page explains how to build `gcam-hpc-PKU` until it produces `gcam-core/exe/gcam.exe`.
+中文: [编译](1-Build)
 
 # 1. Build GCAM
 
-## 1.1 Initialize the repository
+## 1.1 Download and upload the source
 
-Clone the repository and fetch its submodules.
+GitHub access from HPC login nodes may be unreliable. Download the required
+release through a local browser:
 
-```sh
-git clone https://github.com/jerrysong0128/gcam-hpc-PKU.git
-cd gcam-hpc-PKU
-git submodule update --init --recursive
+- [gcam-core releases](https://github.com/JGCRI/gcam-core/releases)
+- [gcam-china releases](https://github.com/umd-cgs/gcam-china/releases)
+
+Upload the archive to the `gcam-hpc-PKU/` root and extract it. The source
+directory must contain:
+
+```text
+cvs/objects/build/linux
 ```
 
-If `gcam-core` still misses `hector` or `modelinterface`, pull them in explicitly:
+Names such as `gcam-core/`, `gcam-core-v8.2/`, `gcam-china-v8/` and
+`gcam-china-dev/` are detected automatically. If the workspace contains more
+than one matching source directory, set `GCAMDIR` explicitly before sourcing
+the environment.
+
+## 1.2 Extract the HPC dependencies
+
+The dependency bundle requires two extraction steps:
 
 ```sh
-cd gcam-core
-make install_hector
-git submodule update --init cvs/objects/climate/source/hector
-git submodule update --init output/modelinterface/modelinterface
+cd gcam-hpc-tools/build-tools
+unzip gcam-hpc-pku-libs.zip
+unzip archive/libs.zip
 ```
 
-## 1.2 Choose a build setup
+The result must be:
 
-The repository provides two build setups.
+```text
+libs/
+├── boost-lib/
+├── eigen/
+├── jars/
+├── java_linux/
+└── tbb-linux/
+```
 
-- WM1 uses shared dependencies through `gcam-hpc-tools/build-tools/gcam-hpc-build-shared-libs-wm1.setup`
-- WM2 uses local dependencies through `gcam-hpc-tools/build-tools/gcam-hpc-build-relative-libs-wm2.setup`
-
-Do not mix the two. Their paths, modules, and partition settings are different.
-
-The dependency artifacts visible in the repository are mainly:
-
-- `gcam-hpc-tools/build-tools/archive/jars.zip`
-- `gcam-hpc-tools/build-tools/lib/eigen-3.4.0`
-
-If the paths in the setup file do not match your local tree, update them to match your actual installation.
-
-## 1.3 Set environment variables
-
-Set the workspace root first, then source the setup file for the build mode you want.
-
-WM2 example:
+Verify it:
 
 ```sh
-export GCAM_WORKSPACE=/path/to/gcam-hpc-PKU
-source gcam-hpc-tools/build-tools/gcam-hpc-build-relative-libs-wm2.setup
+test -d libs/boost-lib &&
+test -d libs/eigen &&
+test -d libs/jars &&
+test -d libs/java_linux &&
+test -d libs/tbb-linux
 ```
 
-WM1 example:
+## 1.3 Configure the unified environment
+
+Edit:
+
+```text
+gcam-hpc-tools/build-tools/environment.sh
+```
+
+At minimum, confirm:
 
 ```sh
-export GCAM_HPC_PKU_HOME=/path/to/gcam-hpc-PKU
-source gcam-hpc-tools/build-tools/gcam-hpc-build-shared-libs-wm1.setup
+export GCAM_HPC_WORKSPACE=/absolute/path/to/gcam-hpc-PKU
+export GCAM_HPC_CLUSTER=wm2   # wm1, wm2, or a custom profile
 ```
 
-If you use the WM1 scripts from this repository, replace the `GCAM_HPC_PKU_HOME` placeholder in `gcam-hpc-build-shared-libs-wm1.setup` with your absolute path.
+Load it:
+
+```sh
+source gcam-hpc-tools/build-tools/environment.sh
+```
+
+For another cluster, copy `build-tools/profiles/custom.profile` to
+`<cluster>.profile` and define its modules, dependency paths and Slurm
+template.
 
 ## 1.4 Build
 
-Go into `gcam-core`, clean the previous build, then compile.
-
 ```sh
-cd gcam-core
+cd "$GCAM_LIB"
 make clean
-make gcam -j 8
+make gcam -j 16
 ```
 
-`-j 8` means eight parallel jobs. Adjust it to your CPU quota if needed.
+`GCAM_LIB` points to `cvs/objects/build/linux` under the detected source.
+Adjust the parallel job count to the cluster CPU allocation.
 
-## 1.5 Success criteria
+## 1.5 Checks
 
-These signs usually mean the build finished successfully:
-
-- `gcam-core/exe/gcam.exe` exists
-- `make` prints `BUILD COMPLETED`
-- `cvs/objects/build/linux` does not show new errors
-
-## 1.6 Common issues
-
-- `GCAM_WORKSPACE` is not set correctly, so the setup file cannot find the source tree or libraries.
-- Paths in `build-tools` do not match the setup file, especially `jars`, `eigen`, `java_linux`, `tbb-linux`, and `boost-lib`.
-- Submodules were not fetched, so `hector` or `modelinterface` is missing.
-- WM1 and WM2 setups were mixed, which breaks module, partition, or dependency paths.
+- The build command exits with status 0.
+- The executable exists under the source tree at `exe/gcam.exe`.
+- `GCAMDIR`, `GCAM_LIB` and `TOOLDIR` point to the intended directories.
+- For missing Boost, Eigen, TBB, Java or JAR errors, check
+  `build-tools/libs/` first and then the selected cluster profile.

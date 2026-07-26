@@ -1,82 +1,101 @@
 [Home-EN](Home-EN)  
-Step-1: [How to build GCAM on HPC](1-Build-EN)  
-Step-2: [How to run GCAM on HPC](2-Run-EN)  
-Step-3: [How to query GCAM output on HPC](3-Query-EN)
+Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Query-EN)
 
-中文: [Home](Home) | [编译](1-Build) | [运行](2-Run) | [查询](3-Query)
+中文: [查询](3-Query)
 
-This page explains how to generate query XML and collect the results as CSV after the run finishes.
+# 3. Configure and Execute QUERY
 
-# 3. Query GCAM Output
+<img src="images/GCAM-PKU-HPC-Query.drawio.png" alt="GCAM-HPC RUN and QUERY architecture" width="1000">
 
-<img src="images/GCAM-PKU-HPC-Query.drawio.png" alt="GCAM-PKU-HPC-Query Diagram" width="800">
+## 3.1 QUERY must be prepared before RUN
 
-## 3.1 What this step does
+QUERY is not selected after the run. Before starting `run-pipeline.sh`:
 
-After GCAM finishes, `run_model.sh` calls ModelInterface and exports database content to CSV through the query XML.
-So the query stage has only two tasks:
+1. Select queries and regions and generate the QUERY XML.
+2. Point `modelinterface-batch.xml` to that XML.
 
-1. Generate the query XML you want
-2. Point `xmldb_batch.xml` at that file
+The pipeline synchronizes this prepared set into scratch. After `gcam.exe`
+returns for each scenario, `run-scenario.sh` executes ModelInterface and writes
+that scenario's CSV output.
 
-## 3.2 Generate user batch queries
+## 3.2 Generate the QUERY XML
 
-<img src="images/create_batch_query_generator.png" alt="GCAM-PKU-HPC-Query Generator" width="800">
+Edit:
 
-The repository provides two entry points:
-
-- `gcam-hpc-tools/query-tools/batch_query_generator/create_batch_query_generator.ipynb`
-- `gcam-hpc-tools/query-tools/batch_query_generator/create_batch_query_tools.py`
-
-Both do the same thing: generate `output_queries_<timestamp>.xml` from the query definitions and the region list.
-
-A typical workflow is:
-
-1. Pick query definitions from `gcam-hpc-tools/query-tools/batch_query_generator/queries_xml/`
-2. Read the region list from `gcam-hpc-tools/run-tools/SPA_mapping/SPA_mapping.csv`
-3. Choose queries and regions in the notebook
-4. Write the result to `gcam-hpc-tools/query-tools/user_batch_queries/`
-
-`create_batch_query_tools.py` already includes these key functions:
-
-- `read_regions_from_csv(...)`
-- `build_query_xml(...)`
-- `select_queries_and_regions(...)`
-
-If you only need a quick query change, edit the corresponding `<supplyDemandQuery>` entries in `queries_xml/Main_queries.xml` or `queries_xml/shrwt_query.xml`.
-
-## 3.3 Connect the query file to the run flow
-
-`run-tools/run_model.sh` syncs `query-tools/user_batch_queries/` to `output/xmldb_queries/` in scratch.
-That means the `<queryFile>` entry in `xmldb_batch.xml` must point to a file in that directory.
-
-Example:
-
-```xml
-<queryFile>../output/xmldb_queries/output_queries_20251017_140554.xml</queryFile>
+```text
+gcam-hpc-tools/query-tools/batch_query_generator/query-config.yaml
 ```
 
-If you generate a new XML file, you can either:
+Set `selected_regions` and `selected_queries`, then run:
 
-1. Update `<queryFile>` to the new timestamped filename
-2. Rename the file to a fixed name such as `output_queries_all.xml`
+```sh
+cd "$TOOLDIR/query-tools/batch_query_generator"
+python3 build_queries.py query-config.yaml
+```
 
-The file `gcam-hpc-tools/query-tools/user_batch_queries/xmldb_batch.xml` is a working example. Replace the filename with your own.
+The query definitions come from:
 
-## 3.4 Download the results
+```text
+query-definitions/main-queries.xml
+query-definitions/share-weight-query.xml
+```
 
-`run_model.sh` writes CSV files to each task's `inter_query/` directory, and `cat_queries.sh` merges them into one final file.
+The default output is:
 
-The final output usually lives in:
+```text
+query-tools/user_batch_queries/queries-YYYYmmdd-HHMMSS.xml
+```
 
-- `gcam-scratch/output/run_YYYYmmdd_HHMMSS/out_query_<task>/`
-- `gcam-scratch/output/run_YYYYmmdd_HHMMSS/Final_<jobid>.csv`
+`interactive-query-builder.ipynb` is also available. The Python CLI, regular
+widget and checkbox widget all use the same `user_batch_queries/` output
+directory.
 
-If you only need one task's results, open the matching `out_query_<task>` directory.
+Generated `queries-*.xml` files are local user configuration and are ignored
+by Git.
+
+## 3.3 Configure ModelInterface
+
+Edit:
+
+```text
+gcam-hpc-tools/query-tools/user_batch_queries/modelinterface-batch.xml
+```
+
+Point `<queryFile>` to the generated file, for example:
+
+```xml
+<queryFile>../output/xmldb_queries/queries-20260726-110822.xml</queryFile>
+```
+
+This is the relative path after synchronization into scratch. Confirm that the
+filename matches exactly before submitting RUN.
+
+## 3.4 Automatic execution and merge
+
+`run-pipeline.sh` synchronizes `user_batch_queries/` into:
+
+```text
+gcam-scratch/output/xmldb_queries/
+```
+
+Each scenario writes CSV files under `exe_N/inter_query/`. After a successful
+RUN, `merge-query-results.sh` copies them to:
+
+```text
+gcam-scratch/output/run_YYYYmmdd_HHMMSS/out_query_N/
+```
+
+and merges them into:
+
+```text
+Final_<merge-jobid>.csv
+```
 
 ## 3.5 Common issues
 
-- `xmldb_batch.xml` still points to an old query filename.
-- `user_batch_queries/` contains files, but `master.sh` did not sync them to scratch.
-- A query was selected, but the matching region was not selected, so the result looks empty.
-- The query XML is incomplete and ModelInterface fails to parse it.
+- `modelinterface-batch.xml` still points to an old timestamp.
+- QUERY XML was generated but `<queryFile>` was not updated before RUN.
+- A query or region name does not match the definition files.
+- `build-tools/libs/jars/` was not extracted correctly, leaving an incomplete
+  ModelInterface classpath.
+- GCAM did not produce a queryable XMLDB.
