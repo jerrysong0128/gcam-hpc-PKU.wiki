@@ -5,7 +5,7 @@ Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Quer
 
 # 2. Run GCAM
 
-<img src="images/gcam-hpc-tutorial-Run-title.png" alt="GCAM-HPC parallel scenario runs" width="1000">
+<img src="images/gcam-hpc-tutorial.png" alt="GCAM-HPC parallel scenario runs" width="1000">
 
 ## 2.1 Configure QUERY first
 

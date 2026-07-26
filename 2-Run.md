@@ -5,7 +5,7 @@ English: [Run-EN](2-Run-EN)
 
 # 2. 运行 GCAM
 
-<img src="images/gcam-hpc-tutorial-Run-title.png" alt="GCAM-HPC 并行情景运行" width="1000">
+<img src="images/gcam-hpc-tutorial.png" alt="GCAM-HPC 并行情景运行" width="1000">
 
 ## 2.1 先配置 QUERY
 
