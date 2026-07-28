@@ -46,3 +46,9 @@ gcam-hpc-PKU/
 `gcam-runjob-log/` 和 `gcam-scratch/{input,output}/` 只在 Git 中保留空目录。
 运行产物、测试文件及用户生成的 `user_batch_queries/queries-*.xml` 不上传
 GitHub。
+
+## 致谢
+
+本仓库基于弗吉尼亚大学 [Jay Fuhrman 的前期工作
+`gcam-hpc-starterpack`](https://github.com/jayfuhrman/gcam-hpc-starterpack)
+构建，在此对他的原创项目表示感谢。

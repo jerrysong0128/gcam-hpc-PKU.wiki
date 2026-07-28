@@ -47,3 +47,9 @@ through `gcam-*/cvs/objects/build/linux` and loads
 Git keeps the empty `gcam-runjob-log/` and `gcam-scratch/{input,output}/`
 directories only. Runtime products, local tests and generated
 `user_batch_queries/queries-*.xml` files are not uploaded to GitHub.
+
+## Acknowledgements
+
+This repository builds on previous work by [Jay Fuhrman at the University of
+Virginia](https://github.com/jayfuhrman/gcam-hpc-starterpack). We gratefully
+acknowledge his original `gcam-hpc-starterpack` project.
