@@ -3,8 +3,10 @@
   - [1. 编译 GCAM](1-Build)
   - [2. 运行 GCAM](2-Run)
   - [3. 查询输出](3-Query)
+  - [gcamreport：IAMC CSV 与环境配置](gcamreport)
 - English
   - [Home](Home-EN)
   - [1. Build GCAM](1-Build-EN)
   - [2. Run GCAM](2-Run-EN)
   - [3. Query GCAM Output](3-Query-EN)
+  - [gcamreport: IAMC CSV and environment](gcamreport-EN)

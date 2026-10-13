@@ -7,6 +7,10 @@ English: [Query-EN](3-Query-EN)
 
 <img src="images/gcam-hpc-tutorial-Run-query.png" alt="GCAM-HPC QUERY 输出与合并" width="1000">
 
+本页适用于默认 `--postprocess query`。gcam-core 和 GCAM-China 都可选择
+[`--postprocess gcamreport`](gcamreport) 导出 IAMC CSV，使用同一容器和 R 配置，
+无需本页的 QUERY XML 生成步骤。
+
 ## 3.1 QUERY 必须先于 RUN
 
 QUERY 不是运行结束后才临时选择。提交 `run-pipeline.sh` 之前必须：

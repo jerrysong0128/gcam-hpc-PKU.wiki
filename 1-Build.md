@@ -5,7 +5,17 @@ English: [Build-EN](1-Build-EN)
 
 # 1. 编译 GCAM
 
-## 1.1 下载并上传源码
+## 1.1 初始化仓库并下载源码
+
+首次 clone 时初始化子模块：
+
+```bash
+git clone --recurse-submodules https://github.com/jerrysong0128/gcam-hpc-PKU.git
+cd gcam-hpc-PKU
+```
+
+已有 checkout 更新后执行 `git submodule update --init --recursive`。
+`query-tools/gcamreport` 和 `query-tools/gcamchina-report` 都应有源码。
 
 超算登录节点访问 GitHub 可能不稳定。请先在本地浏览器下载所需版本：
 
@@ -66,12 +76,13 @@ gcam-hpc-tools/build-tools/environment.sh
 ```sh
 export GCAM_HPC_WORKSPACE=/absolute/path/to/gcam-hpc-PKU
 export GCAM_HPC_CLUSTER=wm2   # wm1、wm2，或自定义 profile
+export GCAMDIR="$GCAM_HPC_WORKSPACE/gcam-china-dev"  # 或实际的 core 目录
 ```
 
 加载环境：
 
 ```sh
-source gcam-hpc-tools/build-tools/environment.sh
+source "$GCAM_HPC_WORKSPACE/gcam-hpc-tools/build-tools/environment.sh"
 ```
 
 如需适配其他集群，复制 `build-tools/profiles/custom.profile` 为
@@ -85,8 +96,10 @@ make clean
 make gcam -j 16
 ```
 
-`GCAM_LIB` 指向自动识别源码的 `cvs/objects/build/linux`。并行数应按集群
-CPU 配额调整。
+编译在申请到的计算节点完成。`GCAM_LIB` 指向所选源码的
+`cvs/objects/build/linux`，并行数按分配的 CPU 调整。
+
+要输出 IAMC CSV，继续配置 [gcamreport 的环境和 SIF](gcamreport)。
 
 ## 1.5 检查
 

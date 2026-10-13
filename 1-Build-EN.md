@@ -5,7 +5,17 @@ Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Quer
 
 # 1. Build GCAM
 
-## 1.1 Download and upload the source
+## 1.1 Initialize the repository and download source
+
+Clone with the reporting submodules:
+
+```bash
+git clone --recurse-submodules https://github.com/jerrysong0128/gcam-hpc-PKU.git
+cd gcam-hpc-PKU
+```
+
+After updating an existing checkout, run `git submodule update --init --recursive`.
+Both `query-tools/gcamreport` and `query-tools/gcamchina-report` need source files.
 
 GitHub access from HPC login nodes may be unreliable. Download the required
 release through a local browser:
@@ -69,12 +79,13 @@ At minimum, confirm:
 ```sh
 export GCAM_HPC_WORKSPACE=/absolute/path/to/gcam-hpc-PKU
 export GCAM_HPC_CLUSTER=wm2   # wm1, wm2, or a custom profile
+export GCAMDIR="$GCAM_HPC_WORKSPACE/gcam-china-dev"  # or the actual core directory
 ```
 
 Load it:
 
 ```sh
-source gcam-hpc-tools/build-tools/environment.sh
+source "$GCAM_HPC_WORKSPACE/gcam-hpc-tools/build-tools/environment.sh"
 ```
 
 For another cluster, copy `build-tools/profiles/custom.profile` to
@@ -89,8 +100,11 @@ make clean
 make gcam -j 16
 ```
 
-`GCAM_LIB` points to `cvs/objects/build/linux` under the detected source.
-Adjust the parallel job count to the cluster CPU allocation.
+Build on an allocated compute node. `GCAM_LIB` points to
+`cvs/objects/build/linux` under the selected source; adjust the parallel job
+count to the allocation.
+
+For IAMC CSV output, continue with the [gcamreport environment and SIF guide](gcamreport-EN).
 
 ## 1.5 Checks
 

@@ -7,6 +7,10 @@ Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Quer
 
 <img src="images/gcam-hpc-tutorial-Run-query.png" alt="GCAM-HPC QUERY output and merge" width="1000">
 
+This page applies to native `--postprocess query`. For gcam-core or
+GCAM-China IAMC CSV, [`--postprocess gcamreport`](gcamreport-EN) uses the shared
+container and R config, without the QUERY XML generation below.
+
 ## 3.1 QUERY must be prepared before RUN
 
 QUERY is not selected after the run. Before starting `run-pipeline.sh`:

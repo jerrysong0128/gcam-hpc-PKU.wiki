@@ -7,6 +7,9 @@ English: [Run-EN](2-Run-EN)
 
 <img src="images/gcam-hpc-tutorial-cn.png" alt="GCAM-HPC 并行情景运行" width="1000">
 
+本页介绍默认原生 QUERY 流程。gcam-core 和 GCAM-China 的 IAMC CSV 输出
+使用同一入口，环境配置及运行命令见 [gcamreport 独立页面](gcamreport)。
+
 ## 2.1 先配置 QUERY
 
 RUN 会对每个情景执行同一组预先写好的 QUERY。因此，提交任务前必须先完成
@@ -18,8 +21,9 @@ RUN 会对每个情景执行同一组预先写好的 QUERY。因此，提交任�
 ## 2.2 加载环境
 
 ```sh
-cd /absolute/path/to/gcam-hpc-PKU
-source gcam-hpc-tools/build-tools/environment.sh
+export GCAM_HPC_WORKSPACE=/absolute/path/to/gcam-hpc-PKU
+export GCAMDIR="$GCAM_HPC_WORKSPACE/gcam-core"  # 或 gcam-china-dev
+source "$GCAM_HPC_WORKSPACE/gcam-hpc-tools/build-tools/environment.sh"
 ```
 
 环境脚本会设置 `GCAMDIR`、`TOOLDIR`、`SCRATCHDIR` 和当前集群的
@@ -32,8 +36,9 @@ source gcam-hpc-tools/build-tools/environment.sh
 - `configuration-sets/config/v82_default/v82_default_scenario_components.xml`
 - `configuration-sets/config/v82_default/v82_default_batch_2.xml`
 
-无参数运行时使用这两个文件。自定义情景时，应复制并修改模板与 batch XML，
-并保证每个情景具有不同的 `scenarioName`。
+无参数运行时使用这两个 core 8.2 文件。China 应显式传入与模型匹配的
+模板与 batch XML，不能把 core 默认配置直接用于 China。自定义情景时，
+复制并修改对应 XML，保证每个情景具有不同的 `scenarioName`。
 
 ## 2.4 启动 pipeline
 
@@ -51,7 +56,8 @@ source gcam-hpc-tools/build-tools/environment.sh
   "$TOOLDIR/configuration-sets/config/v82_default/v82_default_batch_2.xml"
 ```
 
-脚本会询问是否生成情景、并行任务数以及是否提交 Slurm。
+依次输入 `y` → `y` → 情景数量 → `y`。数量 `N` 只运行前 `N` 个生成的
+情景，并非对完整 batch 设置并发上限；同一工作区同时只运行一套 pipeline。
 
 ## 2.5 pipeline 做什么
 

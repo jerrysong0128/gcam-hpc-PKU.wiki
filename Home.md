@@ -3,19 +3,30 @@
 <img src="images/gcam-hpc-tutorial-Run-title.png" alt="GCAM-HPC 并行情景运行" width="1000">
 
 本 Wiki 说明如何在北京大学高性能计算平台上完成 GCAM 的
-**BUILD → QUERY 配置 → RUN → CSV 合并**流程。
+**BUILD → 报告配置 → RUN → CSV 合并**流程。
 
 English: [Home-EN](Home-EN) | [Build-EN](1-Build-EN) | [Run-EN](2-Run-EN) | [Query-EN](3-Query-EN)
 
 ## 阅读顺序
 
-1. [编译 GCAM](1-Build)
-2. [运行 GCAM](2-Run)
-3. [配置和执行 QUERY](3-Query)
+1. [编译 GCAM](1-Build)。
+2. 选择输出并配置：[原生 QUERY](3-Query) 或 [gcamreport → IAMC](gcamreport)。
+3. [提交运行](2-Run)；IAMC 的完整提交命令见其独立页面。
 
-注意：QUERY 必须在 RUN 之前配置好。`run-pipeline.sh` 会把同一组 QUERY
-同步到 scratch，每个情景完成模型运行后执行一次 QUERY，最后自动合并所有
-CSV。
+## 选择 CSV 输出
+
+| 入口 | 适用模型 | 配置与结果 |
+| --- | --- | --- |
+| [原生 QUERY](3-Query) | gcam-core / gcam-china | 默认；配置 QUERY XML，合并为 `Final_<jobid>.csv` |
+| [gcamreport → IAMC](gcamreport) | gcam-core / gcam-china | 同一 SIF 和 `report-config.R`，合并为 `IAMC_Final_<jobid>.csv` |
+
+gcamreport 的[独立页面](gcamreport)集中说明环境配置、容器准备和提交命令。
+选择 `--postprocess gcamreport` 后，China 自动调用其 reporting 子模块的
+R 代码；core 使用 gcamreport 包。两者都输出 IAMC CSV 并由 shell 合并，
+无需先生成原生 QUERY XML。当前 China CSV 是全国汇总。
+
+首次 clone 使用 `--recurse-submodules`；更新后在仓库根目录执行
+`git submodule update --init --recursive`，确保两个 reporting 目录已填充。
 
 ## 当前目录结构
 
@@ -30,6 +41,9 @@ gcam-hpc-PKU/
 │   ├── configuration-sets/
 │   ├── query-tools/
 │   │   ├── batch_query_generator/
+│   │   ├── gcamreport/            # Git submodule
+│   │   ├── gcamchina-report/      # Git submodule
+│   │   ├── reporting/            # HPC adapters and reporting guides
 │   │   └── user_batch_queries/
 │   ├── run-tools/
 │   └── run-pipeline.sh

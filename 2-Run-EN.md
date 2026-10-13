@@ -7,6 +7,9 @@ Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Quer
 
 <img src="images/gcam-hpc-tutorial.png" alt="GCAM-HPC parallel scenario runs" width="1000">
 
+This page covers native QUERY. For IAMC CSV from either gcam-core or
+GCAM-China, see the shared [gcamreport environment and run guide](gcamreport-EN).
+
 ## 2.1 Configure QUERY first
 
 RUN executes the same prepared QUERY set for every scenario. Before submitting
@@ -18,8 +21,9 @@ jobs, complete the [QUERY configuration](3-Query-EN) and confirm:
 ## 2.2 Load the environment
 
 ```sh
-cd /absolute/path/to/gcam-hpc-PKU
-source gcam-hpc-tools/build-tools/environment.sh
+export GCAM_HPC_WORKSPACE=/absolute/path/to/gcam-hpc-PKU
+export GCAMDIR="$GCAM_HPC_WORKSPACE/gcam-core"  # or gcam-china-dev
+source "$GCAM_HPC_WORKSPACE/gcam-hpc-tools/build-tools/environment.sh"
 ```
 
 The environment sets `GCAMDIR`, `TOOLDIR`, `SCRATCHDIR` and the selected
@@ -32,8 +36,9 @@ The bundled defaults are:
 - `configuration-sets/config/v82_default/v82_default_scenario_components.xml`
 - `configuration-sets/config/v82_default/v82_default_batch_2.xml`
 
-Running without arguments selects this pair. For custom scenarios, copy and
-edit the template and batch XML, and assign every scenario a distinct
+Running without arguments selects this core 8.2 pair. For China, explicitly
+pass a model-matching template and batch. For custom scenarios, copy and
+edit those XML files and assign every scenario a distinct
 `scenarioName`.
 
 ## 2.4 Start the pipeline
@@ -52,8 +57,9 @@ Or pass both files explicitly:
   "$TOOLDIR/configuration-sets/config/v82_default/v82_default_batch_2.xml"
 ```
 
-The script asks whether to generate scenarios, how many tasks to run, and
-whether to submit the Slurm job.
+Answer `y` → `y` → scenario count → `y`. A count of `N` runs the first `N`
+generated scenarios; it does not queue the rest of a larger batch. Run one
+pipeline at a time in each workspace.
 
 ## 2.5 What the pipeline does
 
