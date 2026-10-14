@@ -7,9 +7,8 @@ English: [Query-EN](3-Query-EN)
 
 <img src="images/gcam-hpc-tutorial-Run-query.png" alt="GCAM-HPC QUERY 输出与合并" width="1000">
 
-QUERY 是 BUILD → RUN → QUERY 的第三阶段，负责把情景数据库转换为 CSV
-并合并结果。gcam-core 和 GCAM-China 都支持以下两种选项；提交 RUN 前先完成
-所选选项的配置，pipeline 会在每个模型情景运行后自动执行。
+QUERY 把情景数据库转换为 CSV 并合并结果。gcam-core 和 GCAM-China
+都支持以下两种选项；提交 RUN 前先完成所选选项的配置。
 
 | 选项 | RUN 参数 | 合并结果 |
 | --- | --- | --- |
@@ -19,16 +18,6 @@ QUERY 是 BUILD → RUN → QUERY 的第三阶段，负责把情景数据库转�
 ## Option 1: GCAM QUERY (default)
 
 使用 ModelInterface 和预先配置的 QUERY XML 查询数据库。按以下步骤配置。
-
-### 提交 RUN 前准备 QUERY
-
-选择此选项时，提交 `run-pipeline.sh` 之前必须：
-
-1. 选择 queries 和 regions，生成 QUERY XML。
-2. 在 `modelinterface-batch.xml` 中指定该 XML。
-
-pipeline 会把这组配置同步到 scratch。每个情景的 `gcam.exe` 返回后，
-`run-scenario.sh` 都会执行一次 ModelInterface，并生成该情景的 CSV。
 
 ### 生成 QUERY XML
 
@@ -102,17 +91,13 @@ Final_<merge-jobid>.csv
 
 ### 常见问题
 
-- `modelinterface-batch.xml` 仍指向旧 timestamp。
-- 生成了 QUERY XML，但在 RUN 前没有更新 `<queryFile>`。
+- 提交 RUN 前未生成 QUERY XML，或 `modelinterface-batch.xml` 的 `<queryFile>`
+  未更新为新文件名。
 - query 或 region 名称与定义文件不一致。
 - `build-tools/libs/jars/` 未正确解压，ModelInterface classpath 不完整。
 - GCAM 未生成可查询的 XMLDB。
 
 ## Option 2: gcamreport
 
-使用 `run-pipeline.sh --postprocess gcamreport`，把数据库直接转换为 IAMC CSV，
-无需 Option 1 的 QUERY XML。gcam-core 和 GCAM-China 共用 reporting SIF、
-`report-config.R` 和 shell CSV 合并；China 自动调用其 reporting 子模块的 R 代码。
-
-环境配置、容器准备、变量选择和完整运行命令见
-[Option 2 独立说明：gcamreport → IAMC CSV](gcamreport)。
+直接导出 IAMC CSV，无需 Option 1 的 QUERY XML。
+按 [gcamreport 独立说明](gcamreport)准备 SIF、配置报告并提交任务。

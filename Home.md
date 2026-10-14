@@ -3,35 +3,26 @@
 <img src="images/gcam-hpc-tutorial-Run-title.png" alt="GCAM-HPC 并行情景运行" width="1000">
 
 本 Wiki 说明如何在北京大学高性能计算平台上完成 GCAM 的
-**BUILD → RUN → QUERY** 三段流程。QUERY 提供默认 GCAM QUERY 和
-gcamreport 两种选项。
+**BUILD → RUN → QUERY** 三段流程。
 
 English: [Home-EN](Home-EN) | [Build-EN](1-Build-EN) | [Run-EN](2-Run-EN) | [Query-EN](3-Query-EN)
 
 ## BUILD
 
-按[编译页面](1-Build)准备环境并编译 GCAM。
-首次 clone 使用 `--recurse-submodules`；更新后在仓库根目录执行
-`git submodule update --init --recursive`，确保两个 reporting 目录已填充。
+[准备 GCAM 环境并编译模型](1-Build)。
 
 ## RUN
 
-按[运行页面](2-Run)提交情景 batch。提交前先完成下面 QUERY 所选选项的配置；
-pipeline 会在模型运行后自动执行查询并合并 CSV。
+[配置情景 batch、提交 Slurm 作业并查看状态](2-Run)。
 
 ## QUERY
 
-按[查询页面](3-Query)选择输出方式：
+选择查询输出方式：
 
-| 选项 | 适用模型 | 配置与结果 |
-| --- | --- | --- |
-| [Option 1: GCAM QUERY（默认）](3-Query#option-1-gcam-query-default) | gcam-core / gcam-china | 配置 QUERY XML，合并为 `Final_<jobid>.csv` |
-| [Option 2: gcamreport](3-Query#option-2-gcamreport) | gcam-core / gcam-china | 同一 SIF 和 `report-config.R`，合并为 `IAMC_Final_<jobid>.csv` |
+- [Option 1: GCAM QUERY（默认）](3-Query#option-1-gcam-query-default)：自选查询，输出查询 CSV。
+- [Option 2: gcamreport](gcamreport)：准备 reporting SIF，输出 IAMC CSV。
 
-gcamreport 是 QUERY 的 Option 2，其[独立页面](gcamreport)集中说明环境配置、
-容器准备和提交命令。选择 `--postprocess gcamreport` 后，China 自动调用其
-reporting 子模块的 R 代码；core 使用 gcamreport 包。两者都输出 IAMC CSV
-并由 shell 合并，无需先生成原生 QUERY XML。当前 China CSV 是全国汇总。
+两种方式的参数和结果文件对照见 [QUERY 页面](3-Query)。
 
 ## 当前目录结构
 
@@ -57,10 +48,6 @@ gcam-hpc-PKU/
     ├── input/
     └── output/
 ```
-
-统一环境入口是 `gcam-hpc-tools/build-tools/environment.sh`。它根据
-`gcam-*/cvs/objects/build/linux` 自动识别 GCAM 源码目录，并加载
-`build-tools/profiles/<cluster>.profile`。
 
 `gcam-runjob-log/` 和 `gcam-scratch/{input,output}/` 只在 Git 中保留空目录。
 运行产物、测试文件及用户生成的 `user_batch_queries/queries-*.xml` 不上传

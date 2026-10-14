@@ -7,10 +7,9 @@ Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Quer
 
 <img src="images/gcam-hpc-tutorial-Run-query.png" alt="GCAM-HPC QUERY output and merge" width="1000">
 
-QUERY is the third stage of BUILD → RUN → QUERY: extract CSVs from the
-scenario databases and merge the results. Both gcam-core and GCAM-China
-support the two options below. Configure your choice before submitting RUN;
-the pipeline executes it automatically after each model scenario.
+QUERY extracts CSVs from the scenario databases and merges the results.
+Both gcam-core and GCAM-China support the two options below. Configure your
+choice before submitting RUN.
 
 | Option | RUN argument | Merged result |
 | --- | --- | --- |
@@ -21,17 +20,6 @@ the pipeline executes it automatically after each model scenario.
 
 Use ModelInterface and a prepared QUERY XML to query each database. Follow
 the configuration steps below.
-
-### Prepare QUERY before RUN
-
-For this option, before starting `run-pipeline.sh`:
-
-1. Select queries and regions and generate the QUERY XML.
-2. Point `modelinterface-batch.xml` to that XML.
-
-The pipeline synchronizes this prepared set into scratch. After `gcam.exe`
-returns for each scenario, `run-scenario.sh` executes ModelInterface and writes
-that scenario's CSV output.
 
 ### Generate the QUERY XML
 
@@ -108,8 +96,8 @@ Final_<merge-jobid>.csv
 
 ### Common issues
 
-- `modelinterface-batch.xml` still points to an old timestamp.
-- QUERY XML was generated but `<queryFile>` was not updated before RUN.
+- QUERY XML was not generated before RUN, or `<queryFile>` in
+  `modelinterface-batch.xml` was not updated to the new filename.
 - A query or region name does not match the definition files.
 - `build-tools/libs/jars/` was not extracted correctly, leaving an incomplete
   ModelInterface classpath.
@@ -117,11 +105,6 @@ Final_<merge-jobid>.csv
 
 ## Option 2: gcamreport
 
-Use `run-pipeline.sh --postprocess gcamreport` to export IAMC CSV directly
-from the databases, without Option 1's QUERY XML. gcam-core and GCAM-China
-share the reporting SIF, `report-config.R` and shell CSV merge. China
-automatically uses its reporting submodule's R code.
-
-See the [dedicated Option 2 guide: gcamreport → IAMC CSV](gcamreport-EN)
-for environment configuration, container preparation, variable selection
-and full submission commands.
+Export IAMC CSV directly, without Option 1's QUERY XML.
+Follow the [dedicated gcamreport guide](gcamreport-EN) to prepare the SIF,
+configure the report and submit the batch.

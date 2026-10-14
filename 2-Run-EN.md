@@ -7,34 +7,22 @@ Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Quer
 
 <img src="images/gcam-hpc-tutorial.png" alt="GCAM-HPC parallel scenario runs" width="1000">
 
-This page covers RUN within BUILD → RUN → QUERY. The two
-[QUERY options: GCAM QUERY (default) and gcamreport](3-Query-EN) use the same
-`run-pipeline.sh` entry point. The command and result examples below use
-default Option 1.
+`run-pipeline.sh` submits a scenario batch and executes the selected QUERY
+after each model run. The commands below use default Option 1; IAMC output
+uses `--postprocess gcamreport`.
 
-## 2.1 Configure QUERY first
+## 2.1 Select QUERY first
 
-Before submitting jobs, select and configure an output option on the
-[QUERY page](3-Query-EN). Option 1 uses the same prepared QUERY set for every
-scenario; confirm:
-
-- `query-tools/user_batch_queries/queries-<timestamp>.xml` exists.
-- `<queryFile>` in `user_batch_queries/modelinterface-batch.xml` points to it.
-
-For Option 2, prepare the reporting SIF and `report-config.R`, then add
-`--postprocess gcamreport` when submitting. See [QUERY → Option 2](3-Query-EN#option-2-gcamreport)
-for the configuration.
+Before submission, configure [QUERY Option 1 or Option 2](3-Query-EN).
 
 ## 2.2 Load the environment
 
+Reuse the [workspace, cluster and model settings from BUILD](1-Build-EN)
+and load the environment in the current terminal:
+
 ```sh
-export GCAM_HPC_WORKSPACE=/absolute/path/to/gcam-hpc-PKU
-export GCAMDIR="$GCAM_HPC_WORKSPACE/gcam-core"  # or gcam-china-dev
 source "$GCAM_HPC_WORKSPACE/gcam-hpc-tools/build-tools/environment.sh"
 ```
-
-The environment sets `GCAMDIR`, `TOOLDIR`, `SCRATCHDIR` and the selected
-cluster's `SLURM_TEMPLATE`.
 
 ## 2.3 Select configurations
 
@@ -70,17 +58,11 @@ pipeline at a time in each workspace.
 
 ## 2.5 What the pipeline does
 
-1. Synchronizes GCAM `input/`, `user_batch_queries/` and the shipped query
-   definitions into `gcam-scratch/`.
-2. `generate-scenarios.sh` calls `parse-scenario-batch.pl` and writes one
-   `*_N.xml` per scenario.
-3. Selects the WM1/WM2 Slurm template through the cluster profile and writes
-   `run-tools/slurm-templates/generated-run.slurm`.
-4. Each Slurm task calls `run-scenario.sh` through `run-task-wrapper.exe`.
-5. `run-scenario.sh` creates an isolated `exe_N/`, runs `gcam.exe`, and then
-   executes the ModelInterface QUERY.
-6. After a successful RUN job, Slurm starts `merge-query-results.sh` with an
-   `afterok` dependency to collect and merge all CSV files.
+1. Synchronizes inputs to the existing `gcam-scratch/input` and generates
+   a configuration for each scenario.
+2. Runs model scenarios in parallel through Slurm, then executes the selected
+   QUERY after each scenario.
+3. After RUN succeeds, starts the CSV merge job with an `afterok` dependency.
 
 ## 2.6 Monitor and collect results
 
@@ -89,20 +71,28 @@ squeue -u "$(whoami)"
 bash "$TOOLDIR/run-tools/monitor-jobs.sh"
 ```
 
-Logs are written to `gcam-runjob-log/`. Results are stored under:
+Output is under `gcam-scratch/output/run_<timestamp>/`. See
+[GCAM QUERY](3-Query-EN#automatic-execution-and-merge) or
+[gcamreport](gcamreport-EN#4-check-the-iamc-csvs) for CSV paths.
+Slurm logs are `gcam-runjob-log/gcamRunjob.<RUN_JOB_ID>.out` and
+`gcam-runjob-log/gcamCatCSV.<MERGE_JOB_ID>.out`.
 
-```text
-gcam-scratch/output/run_YYYYmmdd_HHMMSS/
-├── output_<task>.txt
-├── out_query_<task>/
-└── Final_<merge-jobid>.csv
-```
+For gcamreport, `model_status_<index>.txt` in the output directory records model status. A GCAM
+exit code of `1` with a completion marker and an explicit unsolved-period
+summary can still export its completed database. Reporting success does not
+establish convergence; check that status file and `output_<index>.txt` before
+using the results. Crashes and incomplete runs stop before reporting.
+
+Successful merging normally removes scenario databases and generated
+configurations, retaining input and output. Export `GCAM_KEEP_SCRATCH=1`
+before submission to retain databases; unset it for normal cleanup. Ctrl-C
+stops the queue display after submission; submitted jobs continue.
 
 ## 2.7 Common issues
 
-- QUERY XML was not generated before RUN, or `modelinterface-batch.xml` points
-  to an old filename.
 - Multiple matching `gcam-*` source directories make auto-detection stop.
 - The wrong cluster profile causes Slurm partition, module or dependency path
   mismatches.
 - The batch XML has an incomplete `<ComponentSet>` or `<FileSet>`.
+- A merge job waiting on `Dependency` is normal during RUN;
+  `DependencyNeverSatisfied` after a failure requires checking the RUN log first.

@@ -7,31 +7,20 @@ English: [Run-EN](2-Run-EN)
 
 <img src="images/gcam-hpc-tutorial-cn.png" alt="GCAM-HPC 并行情景运行" width="1000">
 
-本页介绍 BUILD → RUN → QUERY 中的 RUN 入口。查询输出有
-[Option 1：GCAM QUERY（默认）和 Option 2：gcamreport](3-Query)，两者使用
-同一个 `run-pipeline.sh`。下面的命令和结果示例采用默认 Option 1。
+`run-pipeline.sh` 提交情景 batch，并在模型完成后自动执行所选 QUERY。
+下面的命令采用默认 Option 1；IAMC 输出使用 `--postprocess gcamreport`。
 
-## 2.1 先配置 QUERY
+## 2.1 先选择 QUERY
 
-提交任务前先按 [QUERY 页面](3-Query)选择并配置输出方式。
-Option 1 使用同一组预先写好的 QUERY，需要确认：
-
-- `query-tools/user_batch_queries/queries-<timestamp>.xml` 已生成。
-- `user_batch_queries/modelinterface-batch.xml` 的 `<queryFile>` 指向该文件。
-
-Option 2 需要先准备 reporting SIF 和 `report-config.R`，提交时加
-`--postprocess gcamreport`；具体配置见 [QUERY → Option 2](3-Query#option-2-gcamreport)。
+提交前完成 [QUERY 页面的 Option 1 或 Option 2 配置](3-Query)。
 
 ## 2.2 加载环境
 
+沿用 [BUILD 中的工作区、集群和模型设置](1-Build)，在当前终端加载统一环境：
+
 ```sh
-export GCAM_HPC_WORKSPACE=/absolute/path/to/gcam-hpc-PKU
-export GCAMDIR="$GCAM_HPC_WORKSPACE/gcam-core"  # 或 gcam-china-dev
 source "$GCAM_HPC_WORKSPACE/gcam-hpc-tools/build-tools/environment.sh"
 ```
-
-环境脚本会设置 `GCAMDIR`、`TOOLDIR`、`SCRATCHDIR` 和当前集群的
-`SLURM_TEMPLATE`。
 
 ## 2.3 选择配置
 
@@ -65,17 +54,9 @@ source "$GCAM_HPC_WORKSPACE/gcam-hpc-tools/build-tools/environment.sh"
 
 ## 2.5 pipeline 做什么
 
-1. 将 GCAM `input/`、`user_batch_queries/` 和 GCAM 自带 query 定义同步到
-   `gcam-scratch/`。
-2. `generate-scenarios.sh` 调用 `parse-scenario-batch.pl`，为每个情景生成
-   `*_N.xml`。
-3. 根据 cluster profile 选择 WM1/WM2 Slurm 模板，生成
-   `run-tools/slurm-templates/generated-run.slurm`。
-4. 每个 Slurm task 通过 `run-task-wrapper.exe` 调用 `run-scenario.sh`。
-5. `run-scenario.sh` 创建独立的 `exe_N/`，运行 `gcam.exe`，随后执行
-   ModelInterface QUERY。
-6. RUN 成功后，Slurm 以 `afterok` 依赖启动 `merge-query-results.sh`，
-   收集并合并所有 CSV。
+1. 同步输入到原有 `gcam-scratch/input`，生成每个情景的配置。
+2. Slurm 并行运行模型，并在每个情景完成后执行所选 QUERY。
+3. RUN 成功后，以 `afterok` 依赖启动合并作业，收集并合并 CSV。
 
 ## 2.6 查看状态和结果
 
@@ -84,18 +65,23 @@ squeue -u "$(whoami)"
 bash "$TOOLDIR/run-tools/monitor-jobs.sh"
 ```
 
-日志写入 `gcam-runjob-log/`。结果位于：
+输出位于 `gcam-scratch/output/run_<timestamp>/`。CSV 路径见
+[GCAM QUERY](3-Query#自动执行和合并) 或 [gcamreport](gcamreport#4-查看-iamc-csv)。
+Slurm 日志为 `gcam-runjob-log/gcamRunjob.<RUN_JOB_ID>.out` 和
+`gcam-runjob-log/gcamCatCSV.<MERGE_JOB_ID>.out`。
 
-```text
-gcam-scratch/output/run_YYYYmmdd_HHMMSS/
-├── output_<task>.txt
-├── out_query_<task>/
-└── Final_<merge-jobid>.csv
-```
+使用 gcamreport 时，模型状态另存为 `model_status_<index>.txt`。GCAM 返回 `1`，但有
+完成标记和明确的未收敛期汇总时，仍可导出已完成数据库。报告成功不代表
+模型收敛，使用结果前应检查该文件和 `output_<index>.txt`；崩溃或未完成
+运行会阻止报告。
+
+合并成功后通常清理情景数据库和生成配置，保留 input 和输出。
+需要保留数据库时，提交前 `export GCAM_KEEP_SCRATCH=1`；恢复默认清理用
+`unset GCAM_KEEP_SCRATCH`。提交后 Ctrl-C 只结束队列显示，已提交作业继续运行。
 
 ## 2.7 常见问题
 
-- 未在 RUN 前生成 QUERY XML，或 `modelinterface-batch.xml` 指向旧文件名。
 - 工作区同时存在多个 `gcam-*` 源码目录，导致自动识别拒绝继续。
 - cluster profile 选择错误，Slurm partition、module 或依赖路径不匹配。
 - batch XML 的 `<ComponentSet>` 或 `<FileSet>` 配置不完整。
+- merge 显示 `Dependency`：RUN 尚未完成；失败后的 `DependencyNeverSatisfied` 需先排查 RUN 日志。

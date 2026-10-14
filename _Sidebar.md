@@ -4,11 +4,11 @@
   - [2. RUN 运行 GCAM](2-Run)
   - [3. QUERY 查询输出](3-Query)
     - [Option 1: GCAM QUERY（默认）](3-Query#option-1-gcam-query-default)
-    - [Option 2: gcamreport（IAMC 与环境配置）](gcamreport)
+    - [Option 2: gcamreport（SIF 与 IAMC）](gcamreport)
 - English
   - [Home](Home-EN)
   - [1. BUILD GCAM](1-Build-EN)
   - [2. RUN GCAM](2-Run-EN)
   - [3. QUERY GCAM Output](3-Query-EN)
     - [Option 1: GCAM QUERY (default)](3-Query-EN#option-1-gcam-query-default)
-    - [Option 2: gcamreport (IAMC and environment)](gcamreport-EN)
+    - [Option 2: gcamreport (SIF and IAMC)](gcamreport-EN)

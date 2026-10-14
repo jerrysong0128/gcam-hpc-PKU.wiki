@@ -3,39 +3,26 @@
 <img src="images/gcam-hpc-tutorial-Run-title.png" alt="GCAM-HPC parallel scenario runs" width="1000">
 
 This Wiki documents the PKU HPC workflow for
-**BUILD → RUN → QUERY**. QUERY offers the default GCAM QUERY option
-and gcamreport.
+**BUILD → RUN → QUERY**.
 
 中文: [Home](Home) | [编译](1-Build) | [运行](2-Run) | [查询](3-Query)
 
 ## BUILD
 
-Follow the [build guide](1-Build-EN) to prepare the environment and compile GCAM.
-Clone with `--recurse-submodules`; after updates, run
-`git submodule update --init --recursive` at the repository root to populate
-both reporting source directories.
+[Prepare the GCAM environment and compile the model](1-Build-EN).
 
 ## RUN
 
-Follow the [run guide](2-Run-EN) to submit a scenario batch. Configure your
-chosen QUERY option below before submission; the pipeline queries each
-scenario after the model runs and merges the CSVs.
+[Configure a scenario batch, submit Slurm jobs and monitor status](2-Run-EN).
 
 ## QUERY
 
-Use the [QUERY guide](3-Query-EN) to choose the output:
+Choose how to extract output:
 
-| Option | Models | Configuration and result |
-| --- | --- | --- |
-| [Option 1: GCAM QUERY (default)](3-Query-EN#option-1-gcam-query-default) | gcam-core / gcam-china | QUERY XML, merged `Final_<jobid>.csv` |
-| [Option 2: gcamreport](3-Query-EN#option-2-gcamreport) | gcam-core / gcam-china | Shared SIF and `report-config.R`, merged `IAMC_Final_<jobid>.csv` |
+- [Option 1: GCAM QUERY (default)](3-Query-EN#option-1-gcam-query-default): select queries and export query CSVs.
+- [Option 2: gcamreport](gcamreport-EN): prepare the reporting SIF and export IAMC CSVs.
 
-gcamreport is Option 2 within QUERY. Its [dedicated page](gcamreport-EN)
-covers environment configuration, container preparation and submission.
-With `--postprocess gcamreport`, China uses its reporting submodule's R code
-automatically; core uses the gcamreport package. Both export IAMC CSVs for
-shell merging without preparing native QUERY XML. The current China CSV
-contains national results.
+See the [QUERY page](3-Query-EN) for the arguments and output filenames.
 
 ## Current layout
 
@@ -61,11 +48,6 @@ gcam-hpc-PKU/
     ├── input/
     └── output/
 ```
-
-The single environment entry point is
-`gcam-hpc-tools/build-tools/environment.sh`. It detects a GCAM source directory
-through `gcam-*/cvs/objects/build/linux` and loads
-`build-tools/profiles/<cluster>.profile`.
 
 Git keeps the empty `gcam-runjob-log/` and `gcam-scratch/{input,output}/`
 directories only. Runtime products, local tests and generated
