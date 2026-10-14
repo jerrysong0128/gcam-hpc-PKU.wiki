@@ -104,7 +104,8 @@ Build on an allocated compute node. `GCAM_LIB` points to
 `cvs/objects/build/linux` under the selected source; adjust the parallel job
 count to the allocation.
 
-For IAMC CSV output, continue with the [gcamreport environment and SIF guide](gcamreport-EN).
+After building, follow the [RUN guide](2-Run-EN) to submit jobs. Before
+submission, configure [QUERY Option 1 (default) or Option 2 (gcamreport)](3-Query-EN).
 
 ## 1.5 Checks
 

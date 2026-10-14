@@ -3,32 +3,39 @@
 <img src="images/gcam-hpc-tutorial-Run-title.png" alt="GCAM-HPC parallel scenario runs" width="1000">
 
 This Wiki documents the PKU HPC workflow for
-**BUILD → reporting configuration → RUN → CSV merge**.
+**BUILD → RUN → QUERY**. QUERY offers the default GCAM QUERY option
+and gcamreport.
 
 中文: [Home](Home) | [编译](1-Build) | [运行](2-Run) | [查询](3-Query)
 
-## Reading order
+## BUILD
 
-1. [Build GCAM](1-Build-EN).
-2. Configure [native QUERY](3-Query-EN) or [gcamreport → IAMC](gcamreport-EN).
-3. [Submit the run](2-Run-EN); the IAMC page includes its full submission commands.
-
-## Select CSV output
-
-| Entry | Models | Configuration and result |
-| --- | --- | --- |
-| [Native QUERY](3-Query-EN) | gcam-core / gcam-china | Default; QUERY XML, merged `Final_<jobid>.csv` |
-| [gcamreport → IAMC](gcamreport-EN) | gcam-core / gcam-china | Shared SIF and `report-config.R`, merged `IAMC_Final_<jobid>.csv` |
-
-The [dedicated IAMC page](gcamreport-EN) covers environment configuration,
-container preparation and submission. With `--postprocess gcamreport`, China
-uses its reporting submodule's R code automatically; core uses the gcamreport
-package. Both export IAMC CSVs for shell merging without preparing native
-QUERY XML. The current China CSV contains national results.
-
+Follow the [build guide](1-Build-EN) to prepare the environment and compile GCAM.
 Clone with `--recurse-submodules`; after updates, run
 `git submodule update --init --recursive` at the repository root to populate
 both reporting source directories.
+
+## RUN
+
+Follow the [run guide](2-Run-EN) to submit a scenario batch. Configure your
+chosen QUERY option below before submission; the pipeline queries each
+scenario after the model runs and merges the CSVs.
+
+## QUERY
+
+Use the [QUERY guide](3-Query-EN) to choose the output:
+
+| Option | Models | Configuration and result |
+| --- | --- | --- |
+| [Option 1: GCAM QUERY (default)](3-Query-EN#option-1-gcam-query-default) | gcam-core / gcam-china | QUERY XML, merged `Final_<jobid>.csv` |
+| [Option 2: gcamreport](3-Query-EN#option-2-gcamreport) | gcam-core / gcam-china | Shared SIF and `report-config.R`, merged `IAMC_Final_<jobid>.csv` |
+
+gcamreport is Option 2 within QUERY. Its [dedicated page](gcamreport-EN)
+covers environment configuration, container preparation and submission.
+With `--postprocess gcamreport`, China uses its reporting submodule's R code
+automatically; core uses the gcamreport package. Both export IAMC CSVs for
+shell merging without preparing native QUERY XML. The current China CSV
+contains national results.
 
 ## Current layout
 

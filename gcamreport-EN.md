@@ -1,6 +1,10 @@
-[Home](Home-EN) · [Build](1-Build-EN) · [Run](2-Run-EN) · [中文](gcamreport)
+[Home](Home-EN) → [3. QUERY](3-Query-EN) → Option 2: gcamreport · [中文](gcamreport)
 
 # gcamreport: export IAMC CSV
+
+This page documents **QUERY → Option 2: gcamreport**. See the
+[QUERY overview](3-Query-EN) for default Option 1 (GCAM QUERY) and the
+comparison between the two options.
 
 Use `run-pipeline.sh --postprocess gcamreport` for both gcam-core and
 GCAM-China:

@@ -1,6 +1,9 @@
-[首页](Home) · [编译](1-Build) · [运行](2-Run) · [English](gcamreport-EN)
+[首页](Home) → [3. QUERY](3-Query) → Option 2: gcamreport · [English](gcamreport-EN)
 
 # gcamreport：导出 IAMC CSV
+
+本页是 **QUERY → Option 2: gcamreport** 的详细说明。默认
+Option 1（GCAM QUERY）及两种方式的比较见 [QUERY 页面](3-Query)。
 
 本页说明如何配置环境，并用 `run-pipeline.sh --postprocess gcamreport`
 把每个情景的 GCAM 数据库转换成 IAMC CSV，最后由 shell 合并。

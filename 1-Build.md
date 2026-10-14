@@ -99,7 +99,8 @@ make gcam -j 16
 编译在申请到的计算节点完成。`GCAM_LIB` 指向所选源码的
 `cvs/objects/build/linux`，并行数按分配的 CPU 调整。
 
-要输出 IAMC CSV，继续配置 [gcamreport 的环境和 SIF](gcamreport)。
+编译完成后，按 [RUN 页面](2-Run)提交任务；提交前先配置
+[QUERY 的 Option 1（默认）或 Option 2（gcamreport）](3-Query)。
 
 ## 1.5 检查
 

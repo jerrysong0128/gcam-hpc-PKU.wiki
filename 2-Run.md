@@ -7,16 +7,20 @@ English: [Run-EN](2-Run-EN)
 
 <img src="images/gcam-hpc-tutorial-cn.png" alt="GCAM-HPC 并行情景运行" width="1000">
 
-本页介绍默认原生 QUERY 流程。gcam-core 和 GCAM-China 的 IAMC CSV 输出
-使用同一入口，环境配置及运行命令见 [gcamreport 独立页面](gcamreport)。
+本页介绍 BUILD → RUN → QUERY 中的 RUN 入口。查询输出有
+[Option 1：GCAM QUERY（默认）和 Option 2：gcamreport](3-Query)，两者使用
+同一个 `run-pipeline.sh`。下面的命令和结果示例采用默认 Option 1。
 
 ## 2.1 先配置 QUERY
 
-RUN 会对每个情景执行同一组预先写好的 QUERY。因此，提交任务前必须先完成
-[QUERY 配置](3-Query)，并确认：
+提交任务前先按 [QUERY 页面](3-Query)选择并配置输出方式。
+Option 1 使用同一组预先写好的 QUERY，需要确认：
 
 - `query-tools/user_batch_queries/queries-<timestamp>.xml` 已生成。
 - `user_batch_queries/modelinterface-batch.xml` 的 `<queryFile>` 指向该文件。
+
+Option 2 需要先准备 reporting SIF 和 `report-config.R`，提交时加
+`--postprocess gcamreport`；具体配置见 [QUERY → Option 2](3-Query#option-2-gcamreport)。
 
 ## 2.2 加载环境
 

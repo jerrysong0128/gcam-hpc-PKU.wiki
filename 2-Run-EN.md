@@ -7,16 +7,23 @@ Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Quer
 
 <img src="images/gcam-hpc-tutorial.png" alt="GCAM-HPC parallel scenario runs" width="1000">
 
-This page covers native QUERY. For IAMC CSV from either gcam-core or
-GCAM-China, see the shared [gcamreport environment and run guide](gcamreport-EN).
+This page covers RUN within BUILD → RUN → QUERY. The two
+[QUERY options: GCAM QUERY (default) and gcamreport](3-Query-EN) use the same
+`run-pipeline.sh` entry point. The command and result examples below use
+default Option 1.
 
 ## 2.1 Configure QUERY first
 
-RUN executes the same prepared QUERY set for every scenario. Before submitting
-jobs, complete the [QUERY configuration](3-Query-EN) and confirm:
+Before submitting jobs, select and configure an output option on the
+[QUERY page](3-Query-EN). Option 1 uses the same prepared QUERY set for every
+scenario; confirm:
 
 - `query-tools/user_batch_queries/queries-<timestamp>.xml` exists.
 - `<queryFile>` in `user_batch_queries/modelinterface-batch.xml` points to it.
+
+For Option 2, prepare the reporting SIF and `report-config.R`, then add
+`--postprocess gcamreport` when submitting. See [QUERY → Option 2](3-Query-EN#option-2-gcamreport)
+for the configuration.
 
 ## 2.2 Load the environment
 

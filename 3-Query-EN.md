@@ -3,17 +3,28 @@ Step-1: [Build](1-Build-EN) · Step-2: [Run](2-Run-EN) · Step-3: [Query](3-Quer
 
 中文: [查询](3-Query)
 
-# 3. Configure and Execute QUERY
+# 3. QUERY: query output and merge
 
 <img src="images/gcam-hpc-tutorial-Run-query.png" alt="GCAM-HPC QUERY output and merge" width="1000">
 
-This page applies to native `--postprocess query`. For gcam-core or
-GCAM-China IAMC CSV, [`--postprocess gcamreport`](gcamreport-EN) uses the shared
-container and R config, without the QUERY XML generation below.
+QUERY is the third stage of BUILD → RUN → QUERY: extract CSVs from the
+scenario databases and merge the results. Both gcam-core and GCAM-China
+support the two options below. Configure your choice before submitting RUN;
+the pipeline executes it automatically after each model scenario.
 
-## 3.1 QUERY must be prepared before RUN
+| Option | RUN argument | Merged result |
+| --- | --- | --- |
+| [Option 1: GCAM QUERY (default)](#option-1-gcam-query-default) | Omit `--postprocess`, or use `--postprocess query` | `Final_<merge-jobid>.csv` |
+| [Option 2: gcamreport](#option-2-gcamreport) | `--postprocess gcamreport` | `IAMC_Final_<merge-jobid>.csv` |
 
-QUERY is not selected after the run. Before starting `run-pipeline.sh`:
+## Option 1: GCAM QUERY (default)
+
+Use ModelInterface and a prepared QUERY XML to query each database. Follow
+the configuration steps below.
+
+### Prepare QUERY before RUN
+
+For this option, before starting `run-pipeline.sh`:
 
 1. Select queries and regions and generate the QUERY XML.
 2. Point `modelinterface-batch.xml` to that XML.
@@ -22,7 +33,7 @@ The pipeline synchronizes this prepared set into scratch. After `gcam.exe`
 returns for each scenario, `run-scenario.sh` executes ModelInterface and writes
 that scenario's CSV output.
 
-## 3.2 Generate the QUERY XML
+### Generate the QUERY XML
 
 Edit:
 
@@ -57,7 +68,7 @@ directory.
 Generated `queries-*.xml` files are local user configuration and are ignored
 by Git.
 
-## 3.3 Configure ModelInterface
+### Configure ModelInterface
 
 Edit:
 
@@ -74,7 +85,7 @@ Point `<queryFile>` to the generated file, for example:
 This is the relative path after synchronization into scratch. Confirm that the
 filename matches exactly before submitting RUN.
 
-## 3.4 Automatic execution and merge
+### Automatic execution and merge
 
 `run-pipeline.sh` synchronizes `user_batch_queries/` into:
 
@@ -95,7 +106,7 @@ and merges them into:
 Final_<merge-jobid>.csv
 ```
 
-## 3.5 Common issues
+### Common issues
 
 - `modelinterface-batch.xml` still points to an old timestamp.
 - QUERY XML was generated but `<queryFile>` was not updated before RUN.
@@ -103,3 +114,14 @@ Final_<merge-jobid>.csv
 - `build-tools/libs/jars/` was not extracted correctly, leaving an incomplete
   ModelInterface classpath.
 - GCAM did not produce a queryable XMLDB.
+
+## Option 2: gcamreport
+
+Use `run-pipeline.sh --postprocess gcamreport` to export IAMC CSV directly
+from the databases, without Option 1's QUERY XML. gcam-core and GCAM-China
+share the reporting SIF, `report-config.R` and shell CSV merge. China
+automatically uses its reporting submodule's R code.
+
+See the [dedicated Option 2 guide: gcamreport → IAMC CSV](gcamreport-EN)
+for environment configuration, container preparation, variable selection
+and full submission commands.
